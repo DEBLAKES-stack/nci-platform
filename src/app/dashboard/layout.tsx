@@ -1,7 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { verifyToken } from '@/lib/auth';
+import { verifyTokenSignature } from '@/lib/auth';
 
 export default function DashboardLayout({
   children,
@@ -24,8 +26,21 @@ export default function DashboardLayout({
                       null;
 
         if (token) {
-          const userData = await verifyToken(token);
-          setUser(userData);
+          // Verify token signature only (client-safe)
+          const decoded = verifyTokenSignature(token);
+          if (decoded) {
+            // In a real app, you might fetch user data from an API or context
+            // For now, we'll set basic user info from token
+            setUser({
+              id: decoded.userId,
+              email: '', // Would come from API/context in real app
+              firstName: '',
+              lastName: ''
+            });
+          } else {
+            // Redirect to login if invalid token
+            router.push('/login');
+          }
         } else {
           // Redirect to login if no token
           router.push('/login');

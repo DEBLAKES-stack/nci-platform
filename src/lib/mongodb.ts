@@ -13,28 +13,34 @@ if (!MONGODB_URI) {
  * in development. This prevents connections growing exponentially
  * during API Route usage.
  */
-let cached = global.mongoose;
-
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
+declare global {
+  var mongoose: { conn: any; promise: any } | undefined;
 }
 
+// Initialize cached mongoose connection
+let { conn, promise } = global.mongoose ?? { conn: null, promise: null };
+
+// Store back to global for hot reloads
+global.mongoose = { conn, promise };
+
 async function connectToDatabase() {
-  if (cached.conn) {
-    return cached.conn;
+  if (conn) {
+    return conn;
   }
 
-  if (!cached.promise) {
+  if (!promise) {
     const opts = {
       bufferCommands: false,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+    promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
       return mongoose;
     });
   }
-  cached.conn = await cached.promise;
-  return cached.conn;
+  conn = await promise;
+  // Update global for hot reloads
+  global.mongoose = { conn, promise };
+  return conn;
 }
 
-export default connectToDatabase;
+export { connectToDatabase };

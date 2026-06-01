@@ -36,7 +36,7 @@ const UserSchema = new Schema<IUser>(
 );
 
 // Generate a referral code before saving if not provided
-UserSchema.pre('save', function(next) {
+UserSchema.pre<IUser>('save', function(this: IUser, next: any) {
   if (!this.referralCode) {
     // Generate a random 6-character uppercase alphanumeric code
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';

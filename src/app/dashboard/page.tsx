@@ -1,7 +1,7 @@
 import WalletBalance from '@/components/dashboard/WalletBalance';
 import ReferralStats from '@/components/dashboard/ReferralStats';
 import TransactionHistory from '@/components/dashboard/TransactionHistory';
-import { Link } from 'next/link';
+import Link from 'next/link';
 
 export default function Dashboard() {
   return (

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { Transaction } from '@/models/Transaction';
-import { verifyToken } from '@/lib/auth';
+import { verifyToken } from '@/lib/auth.server';
 
 export async function POST(request: Request) {
   try {
